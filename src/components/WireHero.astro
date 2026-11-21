@@ -1,44 +1,22 @@
 ---
 /**
- * Hero mit „Erodierdraht“-Animation: Ein Funke schneidet die Kontur
- * eines Zahnrad-Stempels mit Sechskant-Durchbruch aus – wie beim Drahterodieren.
+ * Hero mit „Erodierdraht“-Animation (Draufsicht): Der Draht steht senkrecht, der Funke ist die Schnittstelle.
+ * Ablauf wie an der Maschine: Startloch → einfädeln → Sechskant schneiden → Eilgang → Zahnrad schneiden → Eilgang zurück.
+ * Bahn und Zeitplan: src/lib/wire-engine.ts
  */
 import { routes, ui, type Lang } from '../i18n/ui';
 import { site } from '../data/site';
 import { getImage } from 'astro:assets';
 import heroPhoto from '../assets/img/maschinenbau.jpeg';
+import { build } from '../lib/wire-engine';
 const heroImg = await getImage({ src: heroPhoto, width: 1920, format: 'webp', quality: 72 });
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 
-// Zahnradkontur berechnen
-const cx = 300, cy = 300, rOut = 210, rIn = 182, teeth = 14;
-const pts: string[] = [];
-for (let i = 0; i < teeth; i++) {
-  const a0 = (i / teeth) * Math.PI * 2 - Math.PI / 2;
-  const step = (Math.PI * 2) / teeth;
-  const seq = [
-    [rIn, a0],
-    [rIn, a0 + step * 0.18],
-    [rOut, a0 + step * 0.3],
-    [rOut, a0 + step * 0.62],
-    [rIn, a0 + step * 0.74],
-  ];
-  for (const [r, a] of seq) pts.push(`${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`);
-}
-// Einfädelpunkt (Startloch) → Kontur → zurück
-const start = `${cx} ${cy - rIn - 60}`;
-const gear = `M${start} L${pts[0]} L${pts.slice(1).join(' L')} Z`;
-
-// Sechskant-Durchbruch
-const hexR = 74;
-const hex = Array.from({ length: 6 }, (_, i) => {
-  const a = (i / 6) * Math.PI * 2;
-  return `${(cx + hexR * Math.cos(a)).toFixed(1)} ${(cy + hexR * Math.sin(a)).toFixed(1)}`;
-});
-const hexPath = `M${cx} ${cy} L${hex[0]} L${hex.slice(1).join(' L')} Z`;
+// Werkzeugbahn (Sechskant innen zuerst, dann Zahnrad außen) – gleiche Quelle wie die Animation
+const wire = build();
 
 const copy = {
   de: {
@@ -47,6 +25,7 @@ const copy = {
     h1b: 'Drahterodieren bis 500 mm Höhe, 5-Achs-CNC-Fräsen, Mikrobohr-Erodieren ab Ø 0,1 mm, Flachschleifen und Oberflächenveredelung – alles aus einer Hand.',
     text: 'Wir fertigen, was mit klassischer Zerspanung nicht mehr geht: komplexe Konturen in gehärteten Werkstoffen – vom Prototyp bis zur Serie, dokumentiert und termintreu.',
     secondary: 'Leistungen ansehen',
+    status: { BEREIT: 'BEREIT', 'FÄDELN': 'FÄDELN', EDM: 'EDM', TRENNEN: 'DRAHT TRENNEN', EILGANG: 'EILGANG', FERTIG: 'FERTIG' } as Record<string, string>,
   },
   en: {
     kicker: 'Contract EDM since 2011 · made in Germany for the world',
@@ -54,6 +33,7 @@ const copy = {
     h1b: 'Wire EDM up to 500 mm height, 5-axis CNC milling, micro-hole EDM from Ø 0.1 mm, surface grinding and surface finishing – all from a single source.',
     text: 'We manufacture what conventional machining can no longer achieve: complex contours in hardened materials – from prototype to series, documented and on time.',
     secondary: 'View services',
+    status: { BEREIT: 'READY', 'FÄDELN': 'THREADING', EDM: 'EDM', TRENNEN: 'WIRE CUT', EILGANG: 'RAPID', FERTIG: 'DONE' } as Record<string, string>,
   },
 }[lang];
 ---
@@ -96,52 +76,71 @@ const copy = {
           </filter>
         </defs>
 
-        <!-- Mittellinien -->
+        <!-- Mittellinien, Teilkreis -->
         <g class="wire__axes">
           <line x1="300" y1="40" x2="300" y2="560" />
           <line x1="40" y1="300" x2="560" y2="300" />
           <circle cx="300" cy="300" r="196" />
         </g>
 
-        <!-- Bemaßung -->
+        <!-- Bemaßung (Zeichnung in Draufsicht) -->
         <g class="wire__dims">
+          <!-- Kopfkreis -->
           <line x1="90" y1="572" x2="510" y2="572" />
           <line x1="90" y1="562" x2="90" y2="582" />
           <line x1="510" y1="562" x2="510" y2="582" />
           <text x="300" y="594" text-anchor="middle">Ø 84.00</text>
-          <line x1="586" y1="90" x2="586" y2="510" />
-          <line x1="576" y1="90" x2="596" y2="90" />
-          <line x1="576" y1="510" x2="596" y2="510" />
-          <text x="0" y="0" transform="translate(578 300) rotate(-90)" text-anchor="middle">Z ≤ 500</text>
-          <line x1="300" y1="300" x2="374" y2="300" class="wire__leader" />
-          <text x="392" y="268">SW 25.6</text>
-          <text x="392" y="284" class="wire__tol">6 × 60°</text>
-          <text x="18" y="30">EDM-W / 01</text>
+          <!-- Fußkreis -->
+          <line x1="586" y1="118" x2="586" y2="482" />
+          <line x1="576" y1="118" x2="596" y2="118" />
+          <line x1="576" y1="482" x2="596" y2="482" />
+          <text x="0" y="0" transform="translate(578 300) rotate(-90)" text-anchor="middle">Ø 72.80</text>
+          <!-- Schlüsselweite = Abstand der parallelen Flächen -->
+          <line x1="236" y1="345" x2="236" y2="406" />
+          <line x1="364" y1="345" x2="364" y2="406" />
+          <line x1="236" y1="398" x2="364" y2="398" />
+          <line x1="236" y1="392" x2="236" y2="404" />
+          <line x1="364" y1="392" x2="364" y2="404" />
+          <text x="300" y="389" text-anchor="middle">SW 25.6</text>
+          <text x="300" y="421" text-anchor="middle" class="wire__tol">6 × 60°</text>
+          <text x="18" y="30">EDM-W / 01 · Z ≤ 500</text>
           <text x="18" y="46" class="wire__tol">GRO · BAD SCHWARTAU</text>
         </g>
 
         <!-- Schnittbahn (Vorschau) -->
-        <path d={gear} class="wire__ghost" />
-        <path d={hexPath} class="wire__ghost" />
+        <path d={wire.hex.d} class="wire__ghost" />
+        <path d={wire.gear.d} class="wire__ghost" />
 
-        <!-- Geschnittene Bahn -->
-        <path d={gear} class="wire__cut" data-path />
-        <path d={hexPath} class="wire__cut" data-path />
+        <!-- fertiges Teil (blendet am Ende kurz ein) -->
+        <path d={`${wire.gear.contour} ${wire.hex.contour}`} class="wire__part" data-part />
 
-        <!-- Startloch -->
-        <circle cx={cx} cy={cy - rIn - 60} r="5" class="wire__hole" />
-        <circle cx={cx} cy={cy} r="5" class="wire__hole" />
+        <!-- geschnittene Bahn: erst Sechskant (innen), dann Zahnrad (außen) -->
+        <g data-cutlayer>
+          <path d={wire.hex.d} class="wire__cut" data-cut-hex />
+          <path d={wire.gear.d} class="wire__cut" data-cut-gear />
+        </g>
 
-        <!-- Funke -->
-        <g data-spark class="wire__spark">
-          <circle r="22" fill="url(#spark-g)" />
-          <circle r="3.2" fill="#fff" filter="url(#glow)" />
+        <!-- Eilgang -->
+        <line class="wire__trail" data-trail x1="0" y1="0" x2="0" y2="0" opacity="0" />
+
+        <!-- Startlöcher -->
+        <circle cx={wire.A[0]} cy={wire.A[1]} r="5" class="wire__hole" />
+        <circle cx={wire.B[0]} cy={wire.B[1]} r="5" class="wire__hole" />
+
+        <!-- Drahtposition: Ring (Eilgang, Einfädeln) bzw. Funke (Schneiden) -->
+        <g data-marker transform={`translate(${wire.A[0]} ${wire.A[1]})`}>
+          <circle r="6" class="wire__pulse" data-pulse opacity="0" />
+          <circle r="5" class="wire__ring" data-ring />
+          <g data-spark class="wire__spark" style="opacity:0">
+            <circle r="22" fill="url(#spark-g)" class="wire__glow" />
+            <circle r="3.2" fill="#fff" filter="url(#glow)" />
+          </g>
         </g>
       </svg>
-      <div class="hero__readout" data-readout>
-        <span>X <b data-x>000.000</b></span>
-        <span>Y <b data-y>000.000</b></span>
-        <span class="hero__status"><i></i> EDM</span>
+      <div class="hero__readout" data-readout data-labels={JSON.stringify(copy.status)}>
+        <span>X <b data-x>+000.000</b></span>
+        <span>Y <b data-y>+000.000</b></span>
+        <span class="hero__status" data-statusbox><i></i> <span data-status>{copy.status.BEREIT}</span></span>
       </div>
     </div>
   </div>
@@ -155,56 +154,67 @@ const copy = {
 </section>
 
 <script>
-  const svg = document.querySelector<SVGSVGElement>('[data-wire]');
-  if (svg) {
-    const paths = [...svg.querySelectorAll<SVGPathElement>('[data-path]')];
-    const spark = svg.querySelector<SVGGElement>('[data-spark]')!;
-    const xEl = document.querySelector('[data-x]')!;
-    const yEl = document.querySelector('[data-y]')!;
-    const lens = paths.map((p) => p.getTotalLength());
-    const total = lens.reduce((a, b) => a + b, 0);
-    paths.forEach((p, i) => {
-      p.style.strokeDasharray = `${lens[i]}`;
-      p.style.strokeDashoffset = `${lens[i]}`;
-    });
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const DURATION = 9000;
-    const PAUSE = 2200;
+  import { build } from '../lib/wire-engine';
 
-    const render = (progress: number) => {
-      let d = progress * total;
-      let point: DOMPoint | null = null;
-      paths.forEach((p, i) => {
-        const l = lens[i];
-        const local = Math.max(0, Math.min(l, d));
-        p.style.strokeDashoffset = `${l - local}`;
-        if (d > 0 && d <= l) point = p.getPointAtLength(local);
-        d -= l;
-      });
-      if (point) {
-        const pt = point as DOMPoint;
-        spark.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
-        spark.style.opacity = '1';
-        const fmt = (v: number) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(3).padStart(6, '0');
-        xEl.textContent = fmt((pt.x - 300) / 5);
-        yEl.textContent = fmt((300 - pt.y) / 5);
-      } else {
-        spark.style.opacity = '0';
+  const svg = document.querySelector<SVGSVGElement>('[data-wire]');
+  const readout = document.querySelector<HTMLElement>('[data-readout]');
+  if (svg && readout) {
+    const E = build();
+    const q = <T extends Element>(sel: string) => svg.querySelector<T>(sel)!;
+    const cutH = q<SVGPathElement>('[data-cut-hex]'), cutG = q<SVGPathElement>('[data-cut-gear]');
+    const part = q<SVGPathElement>('[data-part]'), layer = q<SVGGElement>('[data-cutlayer]');
+    const marker = q<SVGGElement>('[data-marker]'), spark = q<SVGGElement>('[data-spark]');
+    const ring = q<SVGCircleElement>('[data-ring]'), pulse = q<SVGCircleElement>('[data-pulse]');
+    const trail = q<SVGLineElement>('[data-trail]');
+    const xEl = readout.querySelector('[data-x]')!, yEl = readout.querySelector('[data-y]')!;
+    const stEl = readout.querySelector('[data-status]')!, stBox = readout.querySelector('[data-statusbox]')!;
+    const labels: Record<string, string> = JSON.parse(readout.dataset.labels || '{}');
+    const lenH = cutH.getTotalLength(), lenG = cutG.getTotalLength();
+    cutH.style.strokeDasharray = `${lenH}`;
+    cutG.style.strokeDasharray = `${lenG}`;
+
+    // feste Stellenzahl, kein „−000.000“
+    const fmt = (v: number) => {
+      const r = Math.round(v * 1000) / 1000;
+      return (r < 0 ? '−' : '+') + Math.abs(r).toFixed(3).padStart(7, '0');
+    };
+    let lastStatus = '';
+    const render = (t: number) => {
+      const st = E.state(t);
+      cutH.style.strokeDashoffset = `${lenH * (1 - Math.min(1, st.s1 / E.L1))}`;
+      cutG.style.strokeDashoffset = `${lenG * (1 - Math.min(1, st.s2 / E.L2))}`;
+      layer.style.opacity = `${st.fade}`;
+      part.style.opacity = `${st.fill * st.fade}`;
+      marker.setAttribute('transform', `translate(${st.pos[0].toFixed(2)} ${st.pos[1].toFixed(2)})`);
+      spark.style.opacity = st.spark ? '1' : '0';
+      ring.style.opacity = st.spark ? '0' : '1';
+      pulse.setAttribute('r', `${6 + 16 * st.pulse}`);
+      pulse.setAttribute('opacity', `${st.pulse > 0 ? 1 - st.pulse : 0}`);
+      if (st.trail) {
+        trail.setAttribute('x1', `${st.trail.from[0]}`); trail.setAttribute('y1', `${st.trail.from[1]}`);
+        trail.setAttribute('x2', `${st.trail.to[0]}`); trail.setAttribute('y2', `${st.trail.to[1]}`);
+        trail.setAttribute('opacity', `${st.name === 'home' ? st.fade * 0.7 + 0.15 : 0.7}`);
+      } else trail.setAttribute('opacity', '0');
+      xEl.textContent = fmt((st.pos[0] - 300) / 5);
+      yEl.textContent = fmt((300 - st.pos[1]) / 5);
+      if (st.status !== lastStatus) {
+        stEl.textContent = labels[st.status] ?? st.status;
+        stBox.classList.toggle('is-on', st.status === 'EDM');
+        lastStatus = st.status;
       }
     };
 
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
-      render(1);
+      // Standbild: fertiges Teil
+      render(E.seq.slice(0, 8).reduce((a, s) => a + s[1], 0) + 700);
     } else {
-      let t0: number | null = null;
-      let visible = true;
+      let t = 0, prev: number | null = null, visible = true;
       new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(svg);
       const loop = (now: number) => {
-        if (t0 === null) t0 = now;
-        if (visible) {
-          const cycle = (now - t0) % (DURATION + PAUSE);
-          render(Math.min(1, cycle / DURATION));
-        }
+        if (prev !== null && visible) t += Math.min(50, now - prev); // kein Zeitsprung nach Tab-Wechsel
+        prev = now;
+        render(t);
         requestAnimationFrame(loop);
       };
       requestAnimationFrame(loop);
@@ -256,18 +266,22 @@ const copy = {
   .wire { width: 100%; max-width: 620px; margin-inline: auto; overflow: visible; }
   .wire__axes line, .wire__axes circle { stroke: rgb(var(--fg-rgb) / 0.16); stroke-width: 1; fill: none; stroke-dasharray: 14 5 2 5; }
   .wire__dims line { stroke: rgb(var(--fg-rgb) / 0.35); stroke-width: 1; }
-  .wire__dims .wire__leader { stroke: var(--brass); }
   .wire__dims text { fill: rgb(var(--fg-rgb) / 0.62); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; }
   .wire__dims .wire__tol { fill: var(--brass-2); font-size: 10.5px; }
+  .wire__part { fill: rgb(231 191 104 / 0.09); fill-rule: evenodd; stroke: none; opacity: 0; }
+  .wire__trail { stroke: rgb(var(--fg-rgb) / 0.4); stroke-width: 1; stroke-dasharray: 4 6; }
+  .wire__ring { fill: none; stroke: var(--spark); stroke-width: 1.4; }
+  .wire__pulse { fill: none; stroke: var(--spark); stroke-width: 1.2; }
   .wire__ghost { fill: none; stroke: rgb(var(--fg-rgb) / 0.13); stroke-width: 1; stroke-dasharray: 3 5; }
   .wire__cut { fill: none; stroke: var(--brass-2); stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgb(231 191 104 / 0.55)); }
   .wire__hole { fill: none; stroke: var(--brass-2); stroke-width: 1.5; }
-  .wire__spark { transition: opacity 0.3s; }
-  .wire__spark circle:first-child { animation: flicker 0.12s infinite alternate; transform-origin: center; }
+  .wire__spark { transition: opacity 0.15s; }
+  /* Flackern um die eigene Mitte (transform-box), sonst verrutscht die Leuchtkugel */
+  .wire__glow { animation: flicker 0.12s infinite alternate; transform-box: fill-box; transform-origin: center; }
   @keyframes flicker { from { opacity: 0.75; transform: scale(0.85); } to { opacity: 1; transform: scale(1.12); } }
 
   .hero__readout {
-    position: absolute; left: 0; bottom: 4%;
+    position: relative; margin: 0.9rem auto 0; width: max-content; max-width: 100%;
     display: flex; gap: 1rem;
     padding: 0.55rem 0.8rem;
     font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em;
@@ -276,8 +290,9 @@ const copy = {
     backdrop-filter: blur(6px);
   }
   .hero__readout b { color: var(--on-dark); font-weight: 500; font-variant-numeric: tabular-nums; }
-  .hero__status { display: flex; align-items: center; gap: 0.4rem; color: var(--brass-2); }
-  .hero__status i { width: 6px; height: 6px; border-radius: 50%; background: var(--spark); box-shadow: 0 0 8px var(--spark); animation: blink 1.2s infinite; }
+  .hero__status { display: flex; align-items: center; gap: 0.4rem; color: var(--brass-2); min-width: 7.5em; }
+  .hero__status i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted-dark); }
+  .hero__status.is-on i { background: var(--spark); box-shadow: 0 0 8px var(--spark); animation: blink 1.2s infinite; }
   @keyframes blink { 50% { opacity: 0.25; } }
   @media (max-width: 900px) { .hero__art { max-width: 480px; margin-inline: auto; width: 100%; } }
 
