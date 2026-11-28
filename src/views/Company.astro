@@ -6,6 +6,7 @@ import Cta from '../components/Cta.astro';
 import MapEmbed from '../components/MapEmbed.astro';
 import { routes, ui, type Lang } from '../i18n/ui';
 import { site, mapsNavigate } from '../data/site';
+import { mailAttrs, mailFallback } from '../lib/mail';
 import ceo from '../assets/img/gregor-prill.jpg';
 
 interface Props { lang: Lang }
@@ -118,7 +119,7 @@ const personLd = {
           <strong>{site.name}</strong><br />
           {site.street}<br />
           {site.zip} {site.city}<br />
-          <a href={site.phoneHref}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={site.phoneHref}>{site.phone}</a> · <a href={routes.contact[lang]} {...mailAttrs}>{mailFallback}</a>
         </address>
       </div>
       <div class="reveal"><MapEmbed lang={lang} /></div>

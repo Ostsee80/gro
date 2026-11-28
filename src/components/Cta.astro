@@ -1,6 +1,7 @@
 ---
 import { routes, ui, type Lang } from '../i18n/ui';
 import { site } from '../data/site';
+import { mailAttrs, mailFallback } from '../lib/mail';
 import { getImage } from 'astro:assets';
 import ctaPhoto from '../assets/img/cnc.jpeg';
 const ctaImg = await getImage({ src: ctaPhoto, width: 1600, format: 'webp', quality: 70 });
@@ -26,9 +27,9 @@ const t = ui[lang].ctaBlock;
         <span>{ui[lang].call}</span>
         {site.phone}
       </a>
-      <a class="cta__tel" href={`mailto:${site.email}`}>
+      <a class="cta__tel" href={routes.contact[lang]} {...mailAttrs}>
         <span>E-Mail</span>
-        {site.email}
+        <bdi data-mail-t>{mailFallback}</bdi>
       </a>
     </div>
   </div>

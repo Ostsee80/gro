@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import MapEmbed from '../components/MapEmbed.astro';
 import { routes, ui, u, type Lang } from '../i18n/ui';
 import { site, mapsNavigate } from '../data/site';
+import { mailAttrs, mailFallback } from '../lib/mail';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -147,7 +148,7 @@ const crumbs = [{ name: t.nav.contact, href: routes.contact[lang] }];
       <aside class="ct__side dark blueprint">
         <p class="label">{c.direct}</p>
         <a class="ct__big" href={site.phoneHref}>{site.phone}</a>
-        <a class="ct__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="ct__mail" href={routes.contact[lang]} {...mailAttrs}>{mailFallback}</a>
         <hr />
         <dl>
           <dt>{c.contactPerson}</dt>

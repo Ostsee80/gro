@@ -2,6 +2,7 @@
 import { routes, servicePath, ui, type Lang } from '../i18n/ui';
 import { site, mapsLink } from '../data/site';
 import { services } from '../data/services';
+import { mailAttrs, mailFallback } from '../lib/mail';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -45,7 +46,7 @@ const year = new Date().getFullYear();
           {site.street}<br />
           {site.zip} {site.city}<br />
           <a href={site.phoneHref}>{site.phone}</a><br />
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={routes.contact[lang]} {...mailAttrs}>{mailFallback}</a>
         </address>
         <p><a class="ftr__route" href={mapsLink} rel="noopener" target="_blank">{t.route} ↗</a></p>
       </div>

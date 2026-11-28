@@ -63,7 +63,6 @@ const organization = {
   founder: { '@type': 'Person', name: site.ceo },
   employee: { '@type': 'Person', name: site.ceo, jobTitle: lang === 'de' ? 'Geschäftsführer' : 'Managing Director' },
   telephone: site.phone.replace(/\s/g, ''),
-  email: site.email,
   vatID: site.vatId.replace(/\s/g, ''),
   address: {
     '@type': 'PostalAddress',
@@ -189,6 +188,15 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
         { rootMargin: '0px 0px -10% 0px' },
       );
       document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // E-Mail-Adressen erst im Browser zusammensetzen (Schutz vor Spam-Robotern, siehe src/lib/mail.ts)
+      const rev = (s: string) => [...s].reverse().join('');
+      document.querySelectorAll<HTMLAnchorElement>('a[data-mail]').forEach((a) => {
+        const addr = `${rev(a.dataset.u ?? '')}@${rev(a.dataset.d ?? '')}`;
+        a.href = `mailto:${addr}`;
+        const target = a.querySelector('[data-mail-t]') ?? a;
+        target.textContent = addr;
+      });
     </script>
   </body>
 </html>

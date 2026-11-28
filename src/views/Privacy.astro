@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { routes, ui, type Lang } from '../i18n/ui';
 import { site } from '../data/site';
+import { mailAttrs, mailFallback } from '../lib/mail';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -26,7 +27,7 @@ const de = lang === 'de';
           <p class="lead">Der Schutz Ihrer Daten ist uns wichtig. Diese Website verwendet <strong>keine Cookies, keine Analyse- oder Tracking-Dienste</strong> und lädt <strong>keine Schriften oder Skripte von Drittanbietern</strong>. Inhalte von Google Maps werden nur geladen, wenn Sie dies ausdrücklich per Klick wünschen.</p>
 
           <h2>1. Verantwortlicher</h2>
-          <p>{site.name}<br />{site.street}, {site.zip} {site.city}<br />Telefon: {site.phone}<br />E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p>{site.name}<br />{site.street}, {site.zip} {site.city}<br />Telefon: {site.phone}<br />E-Mail: <a href={routes.contact[lang]} {...mailAttrs}>{mailFallback}</a></p>
           <p>Vertreten durch den Geschäftsführer {site.ceo}.</p>
 
           <h2>2. Hosting und Server-Logfiles</h2>
@@ -80,7 +81,7 @@ const de = lang === 'de';
           <p class="lead">Protecting your data matters to us. This website uses <strong>no cookies, no analytics or tracking services</strong> and loads <strong>no fonts or scripts from third parties</strong>. Google Maps content is only loaded if you explicitly request it by clicking.</p>
 
           <h2>1. Controller</h2>
-          <p>{site.name}<br />{site.street}, {site.zip} {site.city}, Germany<br />Phone: {site.phone}<br />Email: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p>{site.name}<br />{site.street}, {site.zip} {site.city}, Germany<br />Phone: {site.phone}<br />Email: <a href={routes.contact[lang]} {...mailAttrs}>{mailFallback}</a></p>
           <p>Represented by the Managing Director, {site.ceo}.</p>
 
           <h2>2. Hosting and server log files</h2>
