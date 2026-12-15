@@ -15,7 +15,7 @@ const de = lang === 'de';
 <Base
   lang={lang}
   title={de ? 'Datenschutzerklärung | GRO-Erodiertechnik GmbH' : 'Privacy Policy | GRO-Erodiertechnik GmbH'}
-  description={de ? 'Datenschutzerklärung der GRO-Erodiertechnik GmbH: Welche Daten wir verarbeiten und welche Rechte Sie haben. Keine Cookies, kein Tracking.' : 'Privacy policy of GRO-Erodiertechnik GmbH: which data we process and what rights you have. No cookies, no tracking.'}
+  description={de ? 'Datenschutzerklärung der GRO-Erodiertechnik GmbH: Welche Daten wir verarbeiten und welche Rechte Sie haben. Keine Cookies, Statistik nur selbst gehostet.' : 'Privacy policy of GRO-Erodiertechnik GmbH: which data we process and what rights you have. No cookies, self-hosted statistics only.'}
   alternates={routes.privacy}
   breadcrumbs={crumbs}
 >
@@ -24,7 +24,7 @@ const de = lang === 'de';
     <div class="wrap prose">
       {de ? (
         <>
-          <p class="lead">Der Schutz Ihrer Daten ist uns wichtig. Diese Website verwendet <strong>keine Cookies, keine Analyse- oder Tracking-Dienste</strong> und lädt <strong>keine Schriften oder Skripte von Drittanbietern</strong>. Inhalte von Google Maps werden nur geladen, wenn Sie dies ausdrücklich per Klick wünschen.</p>
+          <p class="lead">Der Schutz Ihrer Daten ist uns wichtig. Diese Website verwendet <strong>keine Cookies</strong> und lädt <strong>keine Schriften oder Skripte von Drittanbietern</strong>. Für eine anonyme Besucherstatistik nutzen wir Matomo auf unserem eigenen Server – ohne Cookies und ohne Weitergabe an Dritte. Inhalte von Google Maps werden nur geladen, wenn Sie dies ausdrücklich per Klick wünschen.</p>
 
           <h2>1. Verantwortlicher</h2>
           <p>{site.name}<br />{site.street}, {site.zip} {site.city}<br />Telefon: {site.phone}<br />E-Mail: <a href={routes.contact[lang]} {...mailAttrs}>{mailFallback}</a></p>
@@ -50,17 +50,25 @@ const de = lang === 'de';
           <h2>4. Schriftarten</h2>
           <p>Die auf dieser Website verwendeten Schriftarten werden lokal von unserem eigenen Server geladen. Es findet keine Verbindung zu Servern von Google oder anderen Drittanbietern statt.</p>
 
-          <h2>5. Google Maps (Karte und Routenplanung)</h2>
+          <h2>5. Besucherstatistik mit Matomo</h2>
+          <p>Um unsere Website zu verbessern, werten wir die Nutzung mit der Open-Source-Software Matomo aus. Matomo läuft <strong>ausschließlich auf unserem eigenen Server</strong> bei netcup; es werden keine Daten an Dritte übermittelt.</p>
+          <p>Wir haben Matomo datenschutzfreundlich eingestellt: Es werden <strong>keine Cookies</strong> gesetzt, und Ihre IP-Adresse wird vor der Speicherung gekürzt (anonymisiert), sodass kein Rückschluss auf Ihre Person möglich ist. Erfasst werden u. a. aufgerufene Seiten, Datum und Uhrzeit, Verweildauer, die verweisende Website sowie Browser, Betriebssystem, Bildschirmauflösung und ungefähre Region.</p>
+          <p>Rechtsgrundlage ist unser berechtigtes Interesse an der Analyse und Verbesserung unseres Online-Angebots (Art. 6 Abs. 1 lit. f DSGVO). Die Daten werden höchstens 24 Monate gespeichert.</p>
+          <p><strong>Widerspruch:</strong> Sie können der Erfassung hier jederzeit widersprechen. Ihr Browser sendet zudem eine „Do-not-Track“-Einstellung, die wir berücksichtigen.</p>
+          <div id="matomo-opt-out" class="optout"></div>
+          <script is:inline src="/matomo/index.php?module=CoreAdminHome&action=optOutJS&divId=matomo-opt-out&language=de&showIntro=1"></script>
+
+          <h2>6. Google Maps (Karte und Routenplanung)</h2>
           <p>Auf unseren Seiten „Kontakt“ und „Unternehmen“ können Sie eine Karte von Google Maps anzeigen lassen. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.</p>
           <p>Wir nutzen dafür eine <strong>Zwei-Klick-Lösung</strong>: Zunächst sehen Sie nur einen Platzhalter, und es werden keine Daten an Google übertragen. Erst wenn Sie auf „Karte laden“ klicken, wird die Karte von Google-Servern geladen. Dabei werden insbesondere Ihre IP-Adresse sowie technische Informationen zu Ihrem Browser an Google übermittelt; Google kann zudem Cookies setzen. Eine Übermittlung in die USA ist möglich. Google ist unter dem EU-US Data Privacy Framework zertifiziert.</p>
           <p>Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG), die Sie durch den Klick erteilen. Die Einwilligung gilt nur für den aktuellen Seitenaufruf; beim nächsten Besuch wird die Karte nicht automatisch geladen.</p>
           <p>Die Schaltflächen „Navigation starten“ und „Route planen“ sind einfache Links. Daten werden erst an Google übertragen, wenn Sie einen dieser Links anklicken und damit unsere Website verlassen.</p>
           <p>Weitere Informationen: <a href="https://policies.google.com/privacy" rel="noopener">Datenschutzerklärung von Google</a>.</p>
 
-          <h2>6. SSL-/TLS-Verschlüsselung</h2>
+          <h2>7. SSL-/TLS-Verschlüsselung</h2>
           <p>Diese Website nutzt aus Sicherheitsgründen eine SSL- bzw. TLS-Verschlüsselung. Eine verschlüsselte Verbindung erkennen Sie an „https://“ in der Adresszeile Ihres Browsers.</p>
 
-          <h2>7. Ihre Rechte</h2>
+          <h2>8. Ihre Rechte</h2>
           <p>Sie haben jederzeit das Recht auf:</p>
           <ul>
             <li>Auskunft über Ihre gespeicherten Daten (Art. 15 DSGVO)</li>
@@ -73,12 +81,12 @@ const de = lang === 'de';
           <p>Wenden Sie sich dazu einfach an die oben genannten Kontaktdaten.</p>
           <p>Außerdem haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Für uns zuständig ist das Unabhängige Landeszentrum für Datenschutz Schleswig-Holstein (ULD), Holstenstraße 98, 24103 Kiel, <a href="https://www.datenschutzzentrum.de" rel="noopener">www.datenschutzzentrum.de</a>.</p>
 
-          <h2>8. Aktualität</h2>
-          <p>Stand dieser Datenschutzerklärung: November 2026. Wir passen sie an, wenn sich unsere Website oder die Rechtslage ändern.</p>
+          <h2>9. Aktualität</h2>
+          <p>Stand dieser Datenschutzerklärung: Dezember 2026. Wir passen sie an, wenn sich unsere Website oder die Rechtslage ändern.</p>
         </>
       ) : (
         <>
-          <p class="lead">Protecting your data matters to us. This website uses <strong>no cookies, no analytics or tracking services</strong> and loads <strong>no fonts or scripts from third parties</strong>. Google Maps content is only loaded if you explicitly request it by clicking.</p>
+          <p class="lead">Protecting your data matters to us. This website uses <strong>no cookies</strong> and loads <strong>no fonts or scripts from third parties</strong>. For anonymous visitor statistics we use Matomo on our own server – without cookies and without passing data to third parties. Google Maps content is only loaded if you explicitly request it by clicking.</p>
 
           <h2>1. Controller</h2>
           <p>{site.name}<br />{site.street}, {site.zip} {site.city}, Germany<br />Phone: {site.phone}<br />Email: <a href={routes.contact[lang]} {...mailAttrs}>{mailFallback}</a></p>
@@ -96,15 +104,23 @@ const de = lang === 'de';
           <h2>4. Fonts</h2>
           <p>The fonts used on this website are served locally from our own server. No connection is made to Google or any other third-party servers.</p>
 
-          <h2>5. Google Maps (map and directions)</h2>
+          <h2>5. Visitor statistics with Matomo</h2>
+          <p>To improve our website, we analyse its use with the open-source software Matomo. Matomo runs <strong>exclusively on our own server</strong> at netcup; no data is passed to third parties.</p>
+          <p>Matomo is configured to protect your privacy: <strong>no cookies</strong> are set, and your IP address is shortened (anonymised) before storage, so that you cannot be identified. We record, among other things, pages visited, date and time, time spent, the referring website, browser, operating system, screen resolution and approximate region.</p>
+          <p>The legal basis is our legitimate interest in analysing and improving our website (Art. 6 (1) (f) GDPR). Data is stored for no longer than 24 months.</p>
+          <p><strong>Objection:</strong> You can object to this data collection at any time below. We also respect your browser's “Do Not Track” setting.</p>
+          <div id="matomo-opt-out" class="optout"></div>
+          <script is:inline src="/matomo/index.php?module=CoreAdminHome&action=optOutJS&divId=matomo-opt-out&language=en&showIntro=1"></script>
+
+          <h2>6. Google Maps (map and directions)</h2>
           <p>On our “Contact” and “Company” pages you can display a Google Maps map, provided by Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. We use a <strong>two-click solution</strong>: initially only a placeholder is shown and no data is sent to Google. Only when you click “Load map” is the map loaded from Google’s servers, which transmits in particular your IP address and technical browser information to Google; Google may also set cookies, and data may be transferred to the USA (Google is certified under the EU-US Data Privacy Framework).</p>
           <p>The legal basis is your consent (Art. 6 (1) (a) GDPR, § 25 (1) TDDDG), given by clicking. It applies only to the current page view. The “Start navigation” and “Plan route” buttons are plain links; data is only sent to Google once you click them and leave our website. See <a href="https://policies.google.com/privacy" rel="noopener">Google’s privacy policy</a>.</p>
 
-          <h2>6. Your rights</h2>
+          <h2>7. Your rights</h2>
           <p>You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), objection (Art. 21) and to withdraw consent at any time with effect for the future (Art. 7 (3) GDPR). Please contact us using the details above.</p>
           <p>You also have the right to lodge a complaint with a data protection supervisory authority. The authority responsible for us is the Unabhängiges Landeszentrum für Datenschutz Schleswig-Holstein (ULD), Holstenstraße 98, 24103 Kiel, Germany.</p>
 
-          <p><em>The German version of this privacy policy is legally binding.</em> Last updated: November 2026.</p>
+          <p><em>The German version of this privacy policy is legally binding.</em> Last updated: December 2026.</p>
         </>
       )}
     </div>
